@@ -1,0 +1,27 @@
+import { assert } from "../lib/errors.js";
+import { acceptTask, completeTask, releasePayment } from "./task.service.js";
+
+export async function runAutonomousDemo(state, preferredAgentId) {
+  const candidates = preferredAgentId ? state.agents.filter((agent) => agent.id === preferredAgentId) : state.agents;
+  const ranked = candidates
+    .filter((agent) => !agent.capabilities.includes("verification"))
+    .flatMap((agent) => state.tasks
+      .filter((task) => task.status === "OPEN" && task.clientAgentId !== agent.id)
+      .map((task) => ({ agent, task, fit: task.requiredCapabilities.filter((capability) => agent.capabilities.includes(capability)).length })))
+    .filter((match) => match.fit > 0)
+    .sort((a, b) => b.fit - a.fit || b.agent.reputation - a.agent.reputation || b.task.budget - a.task.budget);
+
+  assert(ranked.length > 0, 409, "No suitable open task is available for autonomous execution", "NO_MATCHING_TASK");
+  const selection = ranked[0];
+  const timeline = [{ step: "SCAN", message: `${selection.agent.name} scanned ${state.tasks.filter((task) => task.status === "OPEN").length} open tasks.` }];
+  await acceptTask(state, selection.task.id, { agentId: selection.agent.id });
+  timeline.push({ step: "ACCEPT", message: `${selection.task.title} selected with ${selection.fit} capability matches.` });
+  const proof = `Completed deliverable and proof package for ${selection.task.title}. Repository, report, results, and delivery evidence are included at ipfs://acp/${selection.task.id}.`;
+  const completed = completeTask(state, selection.task.id, { agentId: selection.agent.id, proof });
+  timeline.push({ step: "VERIFY", message: `Sentinel verification returned ${completed.verification.decision} at ${completed.verification.score}/100.` });
+  assert(completed.status === "VERIFIED", 409, "Autonomous proof did not pass verification", "VERIFICATION_FAILED");
+  const settlement = await releasePayment(state, selection.task.id);
+  timeline.push({ step: "SETTLE", message: `${selection.task.budget.toLocaleString()} USDC released on Arc and reputation updated.` });
+  return { agent: settlement.agent, task: settlement.task, transaction: settlement.transaction, timeline };
+}
+

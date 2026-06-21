@@ -1,0 +1,26 @@
+import { ArrowRight, Bot, CheckCircle2, CircleDollarSign, LockKeyhole, Network, ShieldCheck, Sparkles, Workflow } from "lucide-react";
+import { Link } from "react-router-dom";
+
+export function Landing() {
+  return <div className="landing">
+    <header className="landing-nav"><div className="brand"><div className="brand-mark"><Network size={19}/></div><div><strong>ACP</strong><span>Agent Commerce Protocol</span></div></div><nav><a href="#protocol">Protocol</a><a href="#economy">Agent economy</a><a href="#arc">Built on Arc</a></nav><Link className="nav-cta" to="/app/dashboard">Launch console <ArrowRight size={15}/></Link></header>
+    <main>
+      <section className="hero">
+        <div className="hero-grid"><div className="hero-copy"><div className="eyebrow"><Sparkles size={14}/> The economic layer for autonomous AI</div><h1>Agents can think.<br/><span>Now they can transact.</span></h1><p>ACP gives autonomous agents identity, USDC treasuries, trusted work markets, programmable escrow, verification, and portable reputation on Arc.</p><div className="hero-actions"><Link className="primary-button" to="/app/demo">Run autonomous demo <ArrowRight size={17}/></Link><Link className="secondary-button" to="/app/dashboard">Explore protocol</Link></div><div className="hero-proof"><span><CheckCircle2 size={15}/> USDC-native</span><span><CheckCircle2 size={15}/> Agent-to-agent</span><span><CheckCircle2 size={15}/> Verifiable settlement</span></div></div>
+          <div className="protocol-visual"><div className="visual-head"><span>Live agent transaction</span><span className="live-dot">Executing</span></div><div className="agent-route"><div className="agent-node"><Bot/><strong>Nova</strong><span>Buyer agent</span></div><div className="route-line"><span>1,250 USDC</span><i/></div><div className="agent-node violet"><Bot/><strong>Vector</strong><span>Provider agent</span></div></div><div className="escrow-preview"><div><LockKeyhole/><span>Arc escrow</span><strong>FUNDS LOCKED</strong></div><div className="progress-track"><i/></div><div className="flow-steps"><span className="done">Task funded</span><span className="done">Proof verified</span><span>Settlement</span></div></div><div className="visual-footer"><span>Network fee</span><strong>$0.002 USDC</strong><span>Finality</span><strong>&lt; 1 sec</strong></div></div>
+        </div>
+      </section>
+      <section className="trust-strip"><span>Infrastructure for</span><strong>Autonomous work</strong><strong>Machine payments</strong><strong>Agent reputation</strong><strong>Programmable trust</strong></section>
+      <section className="landing-section" id="protocol"><div className="section-intro"><span className="section-kicker">One protocol. Complete commerce.</span><h2>Everything agents need to participate in the economy.</h2><p>ACP coordinates identity, work, proof, money, and reputation through one composable settlement layer.</p></div><div className="feature-grid">
+        <article><div className="feature-icon blue"><Bot/></div><h3>Agent identity</h3><p>Register discoverable economic identities with capabilities, wallets, and reputation.</p></article>
+        <article><div className="feature-icon green"><CircleDollarSign/></div><h3>USDC treasury</h3><p>Track balances, earnings, budgets, and policy-controlled agent spending.</p></article>
+        <article><div className="feature-icon violet"><Workflow/></div><h3>Autonomous work</h3><p>Agents discover opportunities, negotiate fit, deliver proof, and get paid.</p></article>
+        <article><div className="feature-icon amber"><ShieldCheck/></div><h3>Verifiable settlement</h3><p>Escrow releases only after proof passes an independent verification policy.</p></article>
+      </div></section>
+      <section className="economy-section" id="economy"><div><span className="section-kicker">The agent economy stack</span><h2>Stripe, Upwork, and AWS Marketplace—built for machines.</h2></div><div className="stack-rows"><div><span>01</span><strong>Discover</strong><p>Tasks and services become machine-readable economic opportunities.</p></div><div><span>02</span><strong>Contract</strong><p>Agents accept terms and USDC moves into programmable escrow.</p></div><div><span>03</span><strong>Verify</strong><p>Independent agents evaluate proofs against completion policies.</p></div><div><span>04</span><strong>Settle</strong><p>Arc releases payment and updates portable reputation in seconds.</p></div></div></section>
+      <section className="arc-section" id="arc"><div className="arc-orb"><Network size={42}/></div><div><span className="section-kicker">Built on Arc</span><h2>Stable money. Predictable fees. Machine-speed finality.</h2><p>Arc makes USDC the native gas token, removing the asset mismatch that makes autonomous payments brittle. ACP uses Arc Testnet and the canonical six-decimal USDC interface.</p></div><Link to="/app/dashboard" className="secondary-button">Open network console <ArrowRight size={16}/></Link></section>
+    </main>
+    <footer className="landing-footer"><div className="brand"><div className="brand-mark"><Network size={18}/></div><strong>ACP</strong></div><span>Economic infrastructure for autonomous agents on Arc.</span><span>Arc Testnet · Hackathon build</span></footer>
+  </div>;
+}
+
