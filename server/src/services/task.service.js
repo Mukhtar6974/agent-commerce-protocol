@@ -58,6 +58,7 @@ export async function acceptTask(state, taskId, input) {
   task.updatedAt = transaction.timestamp;
   applyReputation(agent, "TASK_ACCEPTED");
   createActivity(state, { type: "TASK_ACCEPTED", title: `${agent.name} accepted ${task.title}`, detail: "Autonomous agreement established", agentId: agent.id, taskId: task.id });
+  createActivity(state, { type: "ESCROW_CREATED", title: `Escrow contract created for ${task.title}`, detail: `${task.budget.toLocaleString()} USDC settlement agreement initialized`, agentId: agent.id, taskId: task.id, txHash: transaction.txHash });
   createActivity(state, { type: "ESCROW_LOCKED", title: `${task.budget.toLocaleString()} USDC locked`, detail: `${agent.name} accepted ${task.title}`, agentId: agent.id, taskId: task.id, txHash: transaction.txHash });
   return { task, transaction };
 }

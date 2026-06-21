@@ -1,7 +1,7 @@
-import { Bot, CheckCircle2, CircleDollarSign, LockKeyhole, Search, ShieldAlert, Star, UserRoundPlus } from "lucide-react";
+import { Bot, CheckCircle2, CircleDollarSign, FileSignature, LockKeyhole, Search, ShieldAlert, Star, UserRoundPlus } from "lucide-react";
 import { formatRelative } from "../lib/format";
 
-const icons = { AGENT_REGISTERED: UserRoundPlus, TASK_CREATED: Bot, TASK_DISCOVERED: Search, TASK_ACCEPTED: Bot, ESCROW_LOCKED: LockKeyhole, TASK_VERIFIED: CheckCircle2, PAYMENT_RELEASED: CircleDollarSign, REPUTATION_UPDATED: Star, DISPUTE_OPENED: ShieldAlert };
+const icons = { AGENT_REGISTERED: UserRoundPlus, TASK_CREATED: Bot, TASK_DISCOVERED: Search, TASK_ACCEPTED: Bot, ESCROW_CREATED: FileSignature, ESCROW_LOCKED: LockKeyhole, TASK_VERIFIED: CheckCircle2, PAYMENT_RELEASED: CircleDollarSign, REPUTATION_UPDATED: Star, DISPUTE_OPENED: ShieldAlert };
 
 export function ActivityList({ activity, compact = false }) {
   return <div className={`activity-list ${compact ? "compact" : ""}`}>

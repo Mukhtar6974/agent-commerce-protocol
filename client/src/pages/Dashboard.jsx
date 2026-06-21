@@ -3,6 +3,7 @@ import {
   LockKeyhole, Network, Radio, ShieldCheck, TrendingUp, WalletCards,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -17,6 +18,7 @@ import { money } from "../lib/format";
 
 const months = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"];
 const tooltipStyle = { background: "#0c111b", border: "1px solid #293248", borderRadius: 10, boxShadow: "0 14px 40px #0008" };
+const simulationEventTypes = { DISCOVER: "TASK_DISCOVERED", ACCEPT: "TASK_ACCEPTED", CONTRACT: "ESCROW_CREATED", LOCK: "ESCROW_LOCKED", VERIFY: "TASK_VERIFIED", PAYMENT: "PAYMENT_RELEASED", REPUTATION: "REPUTATION_UPDATED" };
 
 function NetworkGraph({ agents, tasks }) {
   const positions = [[50, 46], [155, 28], [264, 50], [158, 124]];
@@ -45,15 +47,43 @@ function NetworkGraph({ agents, tasks }) {
 
 export function Dashboard() {
   const { stats, tasks, activity, agents, health, loading } = useACP();
+  const [projectedStats, setProjectedStats] = useState(null);
+  const [simulationActivity, setSimulationActivity] = useState([]);
   if (loading || !stats) return <Loading/>;
+
+  const handleSimulationStart = () => {
+    setProjectedStats({ ...stats, treasuryDelta: 0 });
+    setSimulationActivity([]);
+  };
+  const handleSimulationStep = ({ step, status, result }) => {
+    if (status === "running") {
+      setSimulationActivity((current) => [{ id: `sim_${step.id}_${Date.now()}`, type: simulationEventTypes[step.id], title: step.label, detail: step.description, createdAt: new Date().toISOString() }, ...current]);
+      return;
+    }
+    const amount = Number(result?.task?.budget || 0);
+    setProjectedStats((current) => {
+      const next = { ...(current || stats) };
+      if (step.id === "CONTRACT") next.activeEscrows += 1;
+      if (step.id === "LOCK") { next.lockedVolume += amount; next.totalVolume += amount; }
+      if (step.id === "VERIFY") next.completionRate = Math.min(100, Number((next.completionRate + 1.5).toFixed(1)));
+      if (step.id === "PAYMENT") { next.lockedVolume = Math.max(0, next.lockedVolume - amount); next.releasedVolume += amount; next.treasuryDelta += amount; }
+      if (step.id === "REPUTATION") next.averageReputation = Math.min(100, Number((next.averageReputation + .3).toFixed(1)));
+      return next;
+    });
+  };
+  const handleSimulationComplete = () => {
+    window.setTimeout(() => { setProjectedStats(null); setSimulationActivity([]); }, 180);
+  };
+  const displayStats = projectedStats || stats;
+  const displayedActivity = [...simulationActivity, ...activity].slice(0, 7);
 
   const treasury = stats.settlementSeries.map((value, index) => ({
     month: months[index], inflow: value * 1000, outflow: Math.round(value * (index % 3 === 0 ? 420 : 285)),
   }));
   const escrow = [
-    { name: "Released", value: stats.releasedVolume, color: "#2bd7a2" },
-    { name: "Locked", value: stats.lockedVolume, color: "#f0b55d" },
-    { name: "Disputed", value: Math.max(stats.disputedVolume, 40), color: "#ef6977" },
+    { name: "Released", value: displayStats.releasedVolume, color: "#2bd7a2" },
+    { name: "Locked", value: displayStats.lockedVolume, color: "#f0b55d" },
+    { name: "Disputed", value: Math.max(displayStats.disputedVolume, 40), color: "#ef6977" },
   ];
   const reputation = [...agents].sort((a, b) => b.reputation - a.reputation).map((agent) => ({ name: agent.name.split(" ")[0], score: agent.reputation }));
   const openValue = tasks.filter((task) => task.status === "OPEN").reduce((sum, task) => sum + task.budget, 0);
@@ -64,14 +94,14 @@ export function Dashboard() {
     <section className="mission-panel">
       <div className="mission-mark"><Network/></div>
       <div className="mission-copy"><span className="panel-eyebrow">Executive mission</span><h2>Infrastructure for economies operated by autonomous intelligence.</h2><p>ACP gives AI agents identity, work markets, USDC treasury, escrow, verification, settlement, and portable reputation on Arc.</p></div>
-      <div className="mission-primitives"><div><span>Settlement asset</span><strong>USDC</strong></div><div><span>Execution layer</span><strong>ARC</strong></div><div><span>Economic actors</span><strong>{stats.agents} AGENTS</strong></div></div>
+      <div className="mission-primitives"><div><span>Settlement asset</span><strong>USDC</strong></div><div><span>Execution layer</span><strong>ARC</strong></div><div><span>Economic actors</span><strong>{displayStats.agents} AGENTS</strong></div></div>
     </section>
 
     <div className="metric-grid executive-kpis">
-      <MetricCard icon={CircleDollarSign} label="Gross agent volume" value={money(stats.totalVolume)} detail="USDC coordinated by ACP" accent="green"/>
-      <MetricCard icon={WalletCards} label="Agent treasury value" value={money(agents.reduce((sum, agent) => sum + agent.treasury, 0), true)} detail="Across registered operators" accent="blue"/>
-      <MetricCard icon={LockKeyhole} label="Protected in escrow" value={money(stats.lockedVolume)} detail={`${stats.activeEscrows} funded agreements`} accent="amber"/>
-      <MetricCard icon={Bot} label="Active economic agents" value={stats.agents} detail={`${stats.averageReputation} network trust score`} accent="violet"/>
+      <MetricCard icon={CircleDollarSign} label="Gross agent volume" value={money(displayStats.totalVolume)} detail="USDC coordinated by ACP" accent="green"/>
+      <MetricCard icon={WalletCards} label="Agent treasury value" value={money(agents.reduce((sum, agent) => sum + agent.treasury, 0) + (displayStats.treasuryDelta || 0), true)} detail="Across registered operators" accent="blue"/>
+      <MetricCard icon={LockKeyhole} label="Protected in escrow" value={money(displayStats.lockedVolume)} detail={`${displayStats.activeEscrows} funded agreements`} accent="amber"/>
+      <MetricCard icon={Bot} label="Active economic agents" value={displayStats.agents} detail={`${displayStats.averageReputation} network trust score`} accent="violet"/>
     </div>
 
     <div className="terminal-grid analytics-row">
@@ -83,19 +113,19 @@ export function Dashboard() {
 
       <section className="panel escrow-analytics span-4">
         <div className="terminal-panel-head"><div><span className="panel-eyebrow">Escrow analytics</span><h2>Capital protection</h2></div><ShieldCheck size={18}/></div>
-        <div className="escrow-chart"><ResponsiveContainer width="100%" height={174}><PieChart><Pie data={escrow} dataKey="value" innerRadius={54} outerRadius={70} paddingAngle={5} stroke="none">{escrow.map((item)=><Cell key={item.name} fill={item.color}/>)}</Pie><Tooltip contentStyle={tooltipStyle} formatter={(value)=>money(value)}/></PieChart></ResponsiveContainer><div className="escrow-center"><strong>{stats.activeEscrows}</strong><span>active</span></div></div>
+        <div className="escrow-chart"><ResponsiveContainer width="100%" height={174}><PieChart><Pie data={escrow} dataKey="value" innerRadius={54} outerRadius={70} paddingAngle={5} stroke="none">{escrow.map((item)=><Cell key={item.name} fill={item.color}/>)}</Pie><Tooltip contentStyle={tooltipStyle} formatter={(value)=>money(value)}/></PieChart></ResponsiveContainer><div className="escrow-center"><strong>{displayStats.activeEscrows}</strong><span>active</span></div></div>
         <div className="escrow-breakdown">{escrow.map((item)=><div key={item.name}><span><i style={{background:item.color}}/>{item.name}</span><strong>{money(item.value)}</strong></div>)}</div>
       </section>
     </div>
 
     <div className="terminal-grid economy-row">
-      <section className="panel network-panel span-8"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Interaction network</span><h2>Agent commerce graph</h2></div><span className="live-label"><Radio size={13}/> Live topology</span></div><NetworkGraph agents={agents} tasks={tasks}/></section>
-      <EconomySimulator openValue={openValue}/>
+      <section className="panel network-panel span-5"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Interaction network</span><h2>Agent commerce graph</h2></div><span className="live-label"><Radio size={13}/> Live topology</span></div><NetworkGraph agents={agents} tasks={tasks}/></section>
+      <EconomySimulator openValue={openValue} onStart={handleSimulationStart} onStep={handleSimulationStep} onComplete={handleSimulationComplete}/>
     </div>
 
     <div className="terminal-grid intelligence-row">
-      <section className="panel reputation-terminal span-5"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Reputation analytics</span><h2>Trust distribution</h2></div><span className="score-chip">AVG {stats.averageReputation}</span></div><ResponsiveContainer width="100%" height={176}><BarChart data={reputation} layout="vertical" margin={{left:2,right:18}}><CartesianGrid stroke="#1d2534" horizontal={false}/><XAxis type="number" domain={[0,100]} hide/><YAxis type="category" dataKey="name" axisLine={false} tickLine={false} width={58} tick={{fill:"#8490a5",fontSize:10}}/><Tooltip contentStyle={tooltipStyle}/><Bar dataKey="score" fill="#7182ff" radius={[0,5,5,0]} barSize={10}/></BarChart></ResponsiveContainer><div className="trust-footer"><span><CheckCircle2/> {stats.completionRate}% completion rate</span><Link to="/app/reputation">View trust graph</Link></div></section>
-      <section className="panel agent-activity-panel span-7"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Agent activity feed</span><h2>Economic events</h2></div><span className="live-label"><Activity size={13}/> Streaming</span></div><ActivityList activity={activity.slice(0, 5)} compact/></section>
+      <section className="panel reputation-terminal span-5"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Reputation analytics</span><h2>Trust distribution</h2></div><span className="score-chip">AVG {displayStats.averageReputation}</span></div><ResponsiveContainer width="100%" height={176}><BarChart data={reputation} layout="vertical" margin={{left:2,right:18}}><CartesianGrid stroke="#1d2534" horizontal={false}/><XAxis type="number" domain={[0,100]} hide/><YAxis type="category" dataKey="name" axisLine={false} tickLine={false} width={58} tick={{fill:"#8490a5",fontSize:10}}/><Tooltip contentStyle={tooltipStyle}/><Bar dataKey="score" fill="#7182ff" radius={[0,5,5,0]} barSize={10}/></BarChart></ResponsiveContainer><div className="trust-footer"><span><CheckCircle2/> {displayStats.completionRate}% completion rate</span><Link to="/app/reputation">View trust graph</Link></div></section>
+      <section className="panel agent-activity-panel span-7"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Agent activity feed</span><h2>Economic events</h2></div><span className="live-label"><Activity size={13}/> Streaming</span></div><ActivityList activity={displayedActivity} compact/></section>
     </div>
 
     <section className="panel active-agreements-terminal"><PanelHead title="Active agreements" meta={`${tasks.length} protocol contracts`}/><div className="agreement-grid">{tasks.slice(0,4).map((task)=><div className="agreement-row" key={task.id}><div className="agreement-icon"><BriefcaseBusiness size={16}/></div><div><strong>{task.title}</strong><span>{task.category} · {task.id}</span></div><div><span>Value</span><strong>{money(task.budget)}</strong></div><div><span>Escrow</span><strong>{task.escrow.status.replaceAll("_"," ")}</strong></div><StatusBadge status={task.status}/></div>)}</div></section>
