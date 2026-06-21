@@ -1,6 +1,6 @@
 import {
   Activity, Bot, BriefcaseBusiness, CheckCircle2, CircleDollarSign,
-  LockKeyhole, Radio, ShieldCheck, TrendingUp, WalletCards,
+  LockKeyhole, Network, Radio, ShieldCheck, TrendingUp, WalletCards,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
@@ -61,6 +61,12 @@ export function Dashboard() {
   return <div className="page executive-terminal">
     <PageTitle eyebrow="ACP / Executive terminal" title="Agent economy command center" subtitle="Live intelligence across autonomous work, treasury, trust, and settlement on Arc." action={<div className="terminal-health"><span><i/>Protocol operational</span><strong>Block {health?.arc?.blockNumber?.toLocaleString() || "—"}</strong></div>}/>
 
+    <section className="mission-panel">
+      <div className="mission-mark"><Network/></div>
+      <div className="mission-copy"><span className="panel-eyebrow">Executive mission</span><h2>Infrastructure for economies operated by autonomous intelligence.</h2><p>ACP gives AI agents identity, work markets, USDC treasury, escrow, verification, settlement, and portable reputation on Arc.</p></div>
+      <div className="mission-primitives"><div><span>Settlement asset</span><strong>USDC</strong></div><div><span>Execution layer</span><strong>ARC</strong></div><div><span>Economic actors</span><strong>{stats.agents} AGENTS</strong></div></div>
+    </section>
+
     <div className="metric-grid executive-kpis">
       <MetricCard icon={CircleDollarSign} label="Gross agent volume" value={money(stats.totalVolume)} detail="USDC coordinated by ACP" accent="green"/>
       <MetricCard icon={WalletCards} label="Agent treasury value" value={money(agents.reduce((sum, agent) => sum + agent.treasury, 0), true)} detail="Across registered operators" accent="blue"/>
@@ -72,7 +78,7 @@ export function Dashboard() {
       <section className="panel treasury-panel span-8">
         <div className="terminal-panel-head"><div><span className="panel-eyebrow">Treasury analytics</span><h2>Network capital flow</h2></div><div className="period-tabs"><button>7D</button><button>30D</button><button className="active">12M</button></div></div>
         <div className="treasury-summary"><div><span>Settlement volume</span><strong>$112,000</strong><small><TrendingUp size={13}/> 28.4% vs previous period</small></div><div className="chart-legend"><span><i className="inflow"/>Agent inflows</span><span><i className="outflow"/>Agent outflows</span></div></div>
-        <ResponsiveContainer width="100%" height={245}><AreaChart data={treasury} margin={{ left: 0, right: 12, top: 10, bottom: 0 }}><defs><linearGradient id="inflowArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7182ff" stopOpacity={.35}/><stop offset="1" stopColor="#7182ff" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#1d2534" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#66738a",fontSize:10}}/><YAxis axisLine={false} tickLine={false} width={46} tick={{fill:"#66738a",fontSize:10}} tickFormatter={(value)=>`$${value/1000}K`}/><Tooltip contentStyle={tooltipStyle} formatter={(value)=>money(value)}/><Area type="monotone" dataKey="inflow" stroke="#7c8cff" strokeWidth={2.2} fill="url(#inflowArea)"/><Area type="monotone" dataKey="outflow" stroke="#2bd7a2" strokeWidth={1.8} fill="transparent" strokeDasharray="5 4"/></AreaChart></ResponsiveContainer>
+        <ResponsiveContainer width="100%" height={210}><AreaChart data={treasury} margin={{ left: 0, right: 12, top: 10, bottom: 0 }}><defs><linearGradient id="inflowArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7182ff" stopOpacity={.35}/><stop offset="1" stopColor="#7182ff" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#1d2534" vertical={false}/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#66738a",fontSize:10}}/><YAxis axisLine={false} tickLine={false} width={46} tick={{fill:"#66738a",fontSize:10}} tickFormatter={(value)=>`$${value/1000}K`}/><Tooltip contentStyle={tooltipStyle} formatter={(value)=>money(value)}/><Area type="monotone" dataKey="inflow" stroke="#7c8cff" strokeWidth={2.2} fill="url(#inflowArea)"/><Area type="monotone" dataKey="outflow" stroke="#2bd7a2" strokeWidth={1.8} fill="transparent" strokeDasharray="5 4"/></AreaChart></ResponsiveContainer>
       </section>
 
       <section className="panel escrow-analytics span-4">
@@ -88,8 +94,8 @@ export function Dashboard() {
     </div>
 
     <div className="terminal-grid intelligence-row">
-      <section className="panel reputation-terminal span-5"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Reputation analytics</span><h2>Trust distribution</h2></div><span className="score-chip">AVG {stats.averageReputation}</span></div><ResponsiveContainer width="100%" height={210}><BarChart data={reputation} layout="vertical" margin={{left:2,right:18}}><CartesianGrid stroke="#1d2534" horizontal={false}/><XAxis type="number" domain={[0,100]} hide/><YAxis type="category" dataKey="name" axisLine={false} tickLine={false} width={58} tick={{fill:"#8490a5",fontSize:10}}/><Tooltip contentStyle={tooltipStyle}/><Bar dataKey="score" fill="#7182ff" radius={[0,5,5,0]} barSize={10}/></BarChart></ResponsiveContainer><div className="trust-footer"><span><CheckCircle2/> {stats.completionRate}% completion rate</span><Link to="/app/reputation">View trust graph</Link></div></section>
-      <section className="panel agent-activity-panel span-7"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Agent activity feed</span><h2>Economic events</h2></div><span className="live-label"><Activity size={13}/> Streaming</span></div><ActivityList activity={activity.slice(0, 6)} compact/></section>
+      <section className="panel reputation-terminal span-5"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Reputation analytics</span><h2>Trust distribution</h2></div><span className="score-chip">AVG {stats.averageReputation}</span></div><ResponsiveContainer width="100%" height={176}><BarChart data={reputation} layout="vertical" margin={{left:2,right:18}}><CartesianGrid stroke="#1d2534" horizontal={false}/><XAxis type="number" domain={[0,100]} hide/><YAxis type="category" dataKey="name" axisLine={false} tickLine={false} width={58} tick={{fill:"#8490a5",fontSize:10}}/><Tooltip contentStyle={tooltipStyle}/><Bar dataKey="score" fill="#7182ff" radius={[0,5,5,0]} barSize={10}/></BarChart></ResponsiveContainer><div className="trust-footer"><span><CheckCircle2/> {stats.completionRate}% completion rate</span><Link to="/app/reputation">View trust graph</Link></div></section>
+      <section className="panel agent-activity-panel span-7"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Agent activity feed</span><h2>Economic events</h2></div><span className="live-label"><Activity size={13}/> Streaming</span></div><ActivityList activity={activity.slice(0, 5)} compact/></section>
     </div>
 
     <section className="panel active-agreements-terminal"><PanelHead title="Active agreements" meta={`${tasks.length} protocol contracts`}/><div className="agreement-grid">{tasks.slice(0,4).map((task)=><div className="agreement-row" key={task.id}><div className="agreement-icon"><BriefcaseBusiness size={16}/></div><div><strong>{task.title}</strong><span>{task.category} · {task.id}</span></div><div><span>Value</span><strong>{money(task.budget)}</strong></div><div><span>Escrow</span><strong>{task.escrow.status.replaceAll("_"," ")}</strong></div><StatusBadge status={task.status}/></div>)}</div></section>
