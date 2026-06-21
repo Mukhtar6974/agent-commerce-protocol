@@ -57,6 +57,7 @@ export async function acceptTask(state, taskId, input) {
   task.status = "IN_PROGRESS";
   task.updatedAt = transaction.timestamp;
   applyReputation(agent, "TASK_ACCEPTED");
+  createActivity(state, { type: "TASK_ACCEPTED", title: `${agent.name} accepted ${task.title}`, detail: "Autonomous agreement established", agentId: agent.id, taskId: task.id });
   createActivity(state, { type: "ESCROW_LOCKED", title: `${task.budget.toLocaleString()} USDC locked`, detail: `${agent.name} accepted ${task.title}`, agentId: agent.id, taskId: task.id, txHash: transaction.txHash });
   return { task, transaction };
 }
@@ -89,6 +90,7 @@ export async function releasePayment(state, taskId) {
   agent.earned = Number((agent.earned + task.budget).toFixed(2));
   applyReputation(agent, "PAYMENT_RELEASED");
   createActivity(state, { type: "PAYMENT_RELEASED", title: `${task.budget.toLocaleString()} USDC released`, detail: `${agent.name} completed ${task.title}`, agentId: agent.id, taskId: task.id, txHash: transaction.txHash });
+  createActivity(state, { type: "REPUTATION_UPDATED", title: `${agent.name} reputation increased`, detail: `Trust score is now ${agent.reputation}/100`, agentId: agent.id, taskId: task.id });
   return { task, agent, transaction };
 }
 
@@ -104,4 +106,3 @@ export async function disputeTask(state, taskId, input) {
   createActivity(state, { type: "DISPUTE_OPENED", title: `Dispute opened for ${task.title}`, detail: input.reason.trim(), agentId: input.openedBy, taskId: task.id, txHash: transaction.txHash });
   return { task, transaction };
 }
-

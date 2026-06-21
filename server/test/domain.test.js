@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { createTask, acceptTask, completeTask, releasePayment } from "../src/services/task.service.js";
 import { verifyProof } from "../src/services/verification.service.js";
 import { calculateStats } from "../src/services/stats.service.js";
+import { runAutonomousDemo } from "../src/services/orchestrator.service.js";
 
 const seed = () => JSON.parse(fs.readFileSync(new URL("../data/db.json", import.meta.url), "utf8"));
 
@@ -42,3 +43,13 @@ test("stats reconcile escrow buckets", () => {
   assert.equal(stats.totalVolume, 3350);
 });
 
+test("autonomous economy simulation settles work and publishes every economic event", async () => {
+  const state = seed();
+  const result = await runAutonomousDemo(state);
+  assert.equal(result.task.status, "COMPLETED");
+  assert.equal(result.task.escrow.status, "RELEASED");
+  const eventTypes = new Set(state.activity.filter((event) => event.taskId === result.task.id).map((event) => event.type));
+  for (const type of ["TASK_DISCOVERED", "TASK_ACCEPTED", "ESCROW_LOCKED", "TASK_VERIFIED", "PAYMENT_RELEASED", "REPUTATION_UPDATED"]) {
+    assert(eventTypes.has(type), `missing ${type} activity`);
+  }
+});

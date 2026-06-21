@@ -1,6 +1,6 @@
 import {
-  Activity, ArrowUpRight, Bot, BriefcaseBusiness, CheckCircle2, CircleDollarSign,
-  Clock3, Cpu, LockKeyhole, Network, Radio, ShieldCheck, Sparkles, TrendingUp, WalletCards,
+  Activity, Bot, BriefcaseBusiness, CheckCircle2, CircleDollarSign,
+  LockKeyhole, Radio, ShieldCheck, TrendingUp, WalletCards,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
@@ -8,6 +8,7 @@ import {
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import { ActivityList } from "../components/ActivityList";
+import { EconomySimulator } from "../components/EconomySimulator";
 import { MetricCard } from "../components/MetricCard";
 import { Loading, PageTitle, PanelHead } from "../components/PageElements";
 import { StatusBadge } from "../components/StatusBadge";
@@ -83,7 +84,7 @@ export function Dashboard() {
 
     <div className="terminal-grid economy-row">
       <section className="panel network-panel span-8"><div className="terminal-panel-head"><div><span className="panel-eyebrow">Interaction network</span><h2>Agent commerce graph</h2></div><span className="live-label"><Radio size={13}/> Live topology</span></div><NetworkGraph agents={agents} tasks={tasks}/></section>
-      <section className="panel simulation-panel span-4"><div className="simulation-orbit"><div className="orbit-ring ring-one"/><div className="orbit-ring ring-two"/><div className="simulation-core"><Cpu/></div></div><span className="panel-eyebrow">Economy simulation</span><h2>Autonomous execution ready</h2><p>One agent can discover work, lock escrow, submit proof, trigger verification, settle USDC, and update reputation.</p><div className="simulation-stats"><div><Clock3/><span>Expected cycle</span><strong>&lt; 4 sec</strong></div><div><Sparkles/><span>Open opportunity</span><strong>{money(openValue)}</strong></div></div><Link to="/app/demo" className="simulation-action">Launch economy simulation <ArrowUpRight size={15}/></Link></section>
+      <EconomySimulator openValue={openValue}/>
     </div>
 
     <div className="terminal-grid intelligence-row">

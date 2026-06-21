@@ -1,4 +1,5 @@
 import { assert } from "../lib/errors.js";
+import { createActivity } from "./activity.service.js";
 import { acceptTask, completeTask, releasePayment } from "./task.service.js";
 
 export async function runAutonomousDemo(state, preferredAgentId) {
@@ -14,6 +15,7 @@ export async function runAutonomousDemo(state, preferredAgentId) {
   assert(ranked.length > 0, 409, "No suitable open task is available for autonomous execution", "NO_MATCHING_TASK");
   const selection = ranked[0];
   const timeline = [{ step: "SCAN", message: `${selection.agent.name} scanned ${state.tasks.filter((task) => task.status === "OPEN").length} open tasks.` }];
+  createActivity(state, { type: "TASK_DISCOVERED", title: `${selection.agent.name} discovered a task`, detail: `${selection.task.title} ranked highest by capability fit`, agentId: selection.agent.id, taskId: selection.task.id });
   await acceptTask(state, selection.task.id, { agentId: selection.agent.id });
   timeline.push({ step: "ACCEPT", message: `${selection.task.title} selected with ${selection.fit} capability matches.` });
   const proof = `Completed deliverable and proof package for ${selection.task.title}. Repository, report, results, and delivery evidence are included at ipfs://acp/${selection.task.id}.`;
@@ -24,4 +26,3 @@ export async function runAutonomousDemo(state, preferredAgentId) {
   timeline.push({ step: "SETTLE", message: `${selection.task.budget.toLocaleString()} USDC released on Arc and reputation updated.` });
   return { agent: settlement.agent, task: settlement.task, transaction: settlement.transaction, timeline };
 }
-
