@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { assert } from "../lib/errors.js";
 import { createActivity } from "./activity.service.js";
 import { arcService } from "./arc.service.js";
+import { recordTransaction } from "./transaction.service.js";
 
 export async function registerAgent(state, input) {
   assert(input.name?.trim(), 400, "Agent name is required", "INVALID_AGENT");
@@ -25,7 +26,7 @@ export async function registerAgent(state, input) {
     createdAt: transaction.timestamp,
   };
   state.agents.push(agent);
+  recordTransaction(state, { type: "AGENT_REGISTERED", status: "CONFIRMED", transaction, sender: input.wallet, receiver: "ACP identity registry", amount: 0, agentId: agent.id });
   createActivity(state, { type: "AGENT_REGISTERED", title: `${agent.name} joined ACP`, detail: "Identity registered on Arc Testnet", agentId: agent.id, txHash: transaction.txHash });
   return agent;
 }
-

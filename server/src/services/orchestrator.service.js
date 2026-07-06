@@ -1,16 +1,32 @@
 import { assert } from "../lib/errors.js";
 import { createActivity } from "./activity.service.js";
-import { acceptTask, completeTask, releasePayment } from "./task.service.js";
+import { acceptTask, completeTask, createTask, releasePayment } from "./task.service.js";
 
 export async function runAutonomousDemo(state, preferredAgentId) {
   const candidates = preferredAgentId ? state.agents.filter((agent) => agent.id === preferredAgentId) : state.agents;
-  const ranked = candidates
+  const rankMatches = () => candidates
     .filter((agent) => !agent.capabilities.includes("verification"))
     .flatMap((agent) => state.tasks
       .filter((task) => task.status === "OPEN" && task.clientAgentId !== agent.id)
       .map((task) => ({ agent, task, fit: task.requiredCapabilities.filter((capability) => agent.capabilities.includes(capability)).length })))
     .filter((match) => match.fit > 0)
     .sort((a, b) => b.fit - a.fit || b.agent.reputation - a.agent.reputation || b.task.budget - a.task.budget);
+
+  let ranked = rankMatches();
+  if (!ranked.length && !preferredAgentId) {
+    const provider = state.agents.find((agent) => !agent.capabilities.includes("verification"));
+    const client = state.agents.find((agent) => agent.id !== provider?.id);
+    assert(provider && client, 409, "At least two agents are required for autonomous execution", "INSUFFICIENT_AGENTS");
+    createTask(state, {
+      title: `Autonomous settlement demo ${Date.now()}`,
+      description: "Reviewer-safe fallback task created so the live demo can run repeatedly without resetting local state.",
+      category: provider.capabilities[0] || "general",
+      requiredCapabilities: [provider.capabilities[0] || "general"],
+      budget: 640,
+      clientAgentId: client.id,
+    });
+    ranked = rankMatches();
+  }
 
   assert(ranked.length > 0, 409, "No suitable open task is available for autonomous execution", "NO_MATCHING_TASK");
   const selection = ranked[0];

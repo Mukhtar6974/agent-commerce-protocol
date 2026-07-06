@@ -11,6 +11,6 @@ export const config = {
     usdcAddress: "0x3600000000000000000000000000000000000000",
     escrowContractAddress: process.env.ARC_ESCROW_CONTRACT_ADDRESS || null,
     confirmations: 1,
+    mcpEnabled: process.env.ARC_MCP_ENABLED === "true",
   },
 };
-

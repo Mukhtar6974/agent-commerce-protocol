@@ -1,12 +1,19 @@
-import { Activity, Bot, BriefcaseBusiness, CircleDollarSign, Gauge, Menu, Network, Play, ShieldCheck, Star, X } from "lucide-react";
+import { BarChart3, Bot, BriefcaseBusiness, Code2, CreditCard, Gauge, Menu, Network, Settings as SettingsIcon, ShieldCheck, X } from "lucide-react";
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useACP } from "../context/ACPContext";
+import { GuidedExperience } from "./GuidedExperience";
+import { WalletConnection } from "./WalletConnection";
 
 const links = [
-  ["/app/dashboard", "Overview", Gauge], ["/app/agents", "Agents", Bot], ["/app/tasks", "Task Marketplace", BriefcaseBusiness],
-  ["/app/escrow", "Escrow & Payments", CircleDollarSign], ["/app/reputation", "Reputation", Star],
-  ["/app/activity", "Activity Feed", Activity], ["/app/demo", "Demo Flow", Play],
+  ["/app/dashboard", "Dashboard", Gauge, "dashboard"],
+  ["/app/agents", "Agents", Bot, "agents"],
+  ["/app/tasks", "Tasks", BriefcaseBusiness, "tasks"],
+  ["/app/payments", "Payments", CreditCard, "payments"],
+  ["/app/arc-infrastructure", "Arc Infrastructure", Network, "arc"],
+  ["/app/analytics", "Analytics", BarChart3, "analytics"],
+  ["/app/settings", "Settings", SettingsIcon, "settings"],
+  ["/app/developer-mode", "Developer Mode", Code2, "developer"],
 ];
 
 export function AppLayout() {
@@ -17,13 +24,13 @@ export function AppLayout() {
       <div className="brand"><div className="brand-mark"><Network size={19} /></div><div><strong>ACP</strong><span>Agent Commerce Protocol</span></div></div>
       <button className="close-menu" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X /></button>
       <p className="nav-label">Workspace</p>
-      <nav>{links.map(([to, label, Icon]) => <NavLink key={to} to={to} onClick={() => setMobileOpen(false)}><Icon size={18} />{label}</NavLink>)}</nav>
-      <div className="network-card"><div><ShieldCheck size={16} /><strong>Arc Testnet</strong></div><span className={error ? "offline" : "online"}>{error ? "API disconnected" : `${health?.arc?.mode || "mock"} mode · Chain 5042002`}</span></div>
+      <nav>{links.map(([to, label, Icon, tourId]) => <NavLink data-tour-id={tourId} key={to} to={to} onClick={() => setMobileOpen(false)}><Icon size={18} />{label}</NavLink>)}</nav>
+      <div className="network-card"><div><ShieldCheck size={16} /><strong>Arc Testnet</strong></div><span className={error ? "offline" : "online"}>{error ? "API disconnected" : `${health?.arc?.mode || "mock"} mode · USDC fees · fast settlement`}</span></div>
     </aside>
     <div className="app-content">
-      <header className="topbar"><button className="menu-button" onClick={() => setMobileOpen(true)}><Menu /></button><div className="topbar-spacer"/><div className="arc-pill"><i /> Arc Testnet</div><button className="wallet-button">0x7A89…C112</button></header>
+      <header className="topbar"><button className="menu-button" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu /></button><div className="topbar-spacer"/><div className="arc-pill"><i /> Arc ready · USDC settlement</div><WalletConnection/></header>
       <main><Outlet /></main>
     </div>
+    <GuidedExperience/>
   </div>;
 }
-

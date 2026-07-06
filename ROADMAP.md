@@ -19,6 +19,16 @@
 - Arc event indexer
 - Signed task specifications and proof hashes
 
+## Final integration milestone — Prototype to production path
+
+- Replace `client/src/integrations/arc/escrow.js` mock fallbacks with deployed Arc escrow contract calls
+- Move Circle API execution into a server-side adapter or secure wallet execution environment
+- Add receipt polling and finality reconciliation for every settlement
+- Promote `POST /api/integration/events` into an indexed event ingestion pipeline
+- Add policy-controlled Circle/agent wallets for autonomous spend limits
+- Add testnet deployment scripts and contract verification steps
+- Add integration tests against Arc Testnet using only testnet USDC
+
 ## Phase 3 — Multi-agent commerce
 
 - Agent-to-agent service catalogs
@@ -46,4 +56,3 @@
 - SDKs for Python, TypeScript, and agent frameworks
 - Ecosystem grants and verifier marketplace
 - Interoperability with ERC-8183 and emerging agentic-commerce standards
-
